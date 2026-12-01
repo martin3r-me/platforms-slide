@@ -46,6 +46,7 @@ class SlidesServiceProvider extends ServiceProvider
         ) {
             PlatformCore::registerModule([
                 'key'        => 'slides',
+                'maturity'   => 'beta',
                 'title'      => 'Präsentationen',
                 'group'      => 'content',
                 'routing'    => config('slides.routing'),
