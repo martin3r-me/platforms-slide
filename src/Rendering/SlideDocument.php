@@ -25,7 +25,7 @@ class SlideDocument
         $size = $deck->size instanceof DeckSize ? $deck->size : (DeckSize::tryFrom((string) $deck->size) ?? DeckSize::WIDE);
         $w = $size->width();
         $h = $size->height();
-        $html = $slide instanceof SlidesDeckSlide ? $slide->html : $slide;
+        $html = $slide instanceof SlidesDeckSlide ? self::numberPages($deck, $slide) : $slide;
         // Theme-CSS ist gespeichert bereits bereinigt; erneut absichern, falls direkt in die DB geschrieben wurde
         [$theme] = CssSanitizer::sanitizeStylesheet((string) $deck->theme_css);
 
@@ -56,6 +56,25 @@ class SlideDocument
             . '<style>' . $theme . '</style>'
             . ($static ? '<style>.fragment,.fragment:not(.visible){opacity:1!important;visibility:visible!important;transform:none!important;transition:none!important}</style>' : '')
             . '</head><body class="' . ($static ? 'is-static' : 'is-live') . '">' . $html . '</body></html>';
+    }
+
+    /**
+     * Ersetzt die Platzhalter {{page}} (Seitenzahl) und {{pages}} (Gesamtzahl) im Folien-HTML.
+     * Gezählt wird in Deck-Reihenfolge ohne ausgeblendete Folien; eine ausgeblendete Folie selbst zeigt „–“.
+     */
+    private static function numberPages(SlidesDeck $deck, SlidesDeckSlide $slide): string
+    {
+        $html = (string) $slide->html;
+        if (! str_contains($html, '{{page}}') && ! str_contains($html, '{{pages}}')) {
+            return $html;
+        }
+        $ids = $deck->slides()->where('is_hidden', false)->pluck('id')->all();
+        $index = array_search($slide->id, $ids, true);
+
+        return strtr($html, [
+            '{{page}}' => $index === false ? '–' : (string) ($index + 1),
+            '{{pages}}' => (string) count($ids),
+        ]);
     }
 
     private static function origin(string $url): ?string
