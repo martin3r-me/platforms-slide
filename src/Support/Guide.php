@@ -44,7 +44,7 @@ class Guide
                 'Platz: 824px Höhe innerhalb der Ränder. Passt es nicht, Folie teilen – nichts verkleinern.',
                 'Farbe nur bedeutungstragend (Akzent für das Wichtigste, .tag.good/.warn/.bad für Ampeln). Kontrast mindestens 4.5:1.',
                 'Wiederkehrende Folienarten teilen Markup und Position (Überschrift immer oben links), damit nichts springt.',
-                'Fußzeile (Quelle, Seitenzahl) als <p class="footer"> – nichts anderes unterhalb von y=920.',
+                'Fußzeile (Quelle, Seitenzahl) als <p class="footer"> – nichts anderes unterhalb von y=920. Seitenzahl nie fest schreiben: Platzhalter {{page}} (Seitenzahl) und {{pages}} (Gesamtzahl) setzen; das Rendering zählt in Deck-Reihenfolge ohne ausgeblendete Folien (Vorschau, Präsentation, PDF).',
                 'Zahlen, Namen und Zitate nur aus Quellen übernehmen – nie erfinden. Fehlt etwas: Platzhalter in eckigen Klammern, z. B. [Umsatz 2026].',
             ],
             'fragments' => 'Klickschritte wie reveal.js: Elemente mit class="fragment" erscheinen im Präsentationsmodus nacheinander per Klick (Reihenfolge: data-fragment-index, sonst Dokumentreihenfolge; gleicher Index = gemeinsamer Schritt). Die Klasse .fragment beschreibt den Zustand VOR dem Klick (Standard: unsichtbar), .fragment.visible danach, .fragment.current-fragment den jüngsten Schritt (z. B. um frühere Zeilen zu dimmen). In Übersicht, Druck und PDF sind alle Schritte sichtbar. Sparsam einsetzen – Klickschritte sind für das Tempo des Vortragenden, nicht als Dekoration.',
@@ -54,7 +54,7 @@ class Guide
                 'classes' => BhgTheme::classes(),
             ],
             'example' => '<section class="title"><p class="eyebrow">Strategiemeeting · 17.11.2026</p><h1>BHG.DIGITAL 2027</h1><p class="lead">Wo wir stehen, wohin wir gehen</p><aside>Begrüßung, Ziel des Termins: Richtung für 2027 vereinbaren.</aside></section>',
-            'example_kpis' => '<section><p class="eyebrow">Planzahlen 2027</p><h2>Wir investieren in Wachstum</h2><div class="kpis"><div class="kpi"><p class="value">800 T€</p><p class="label">Umsatzziel</p></div><div class="kpi"><p class="value">670 T€</p><p class="label">Kosten</p></div></div><p class="footer"><span>Quelle: Planung 2027</span><span>7</span></p></section>',
+            'example_kpis' => '<section><p class="eyebrow">Planzahlen 2027</p><h2>Wir investieren in Wachstum</h2><div class="kpis"><div class="kpi"><p class="value">800 T€</p><p class="label">Umsatzziel</p></div><div class="kpi"><p class="value">670 T€</p><p class="label">Kosten</p></div></div><p class="footer"><span>Quelle: Planung 2027</span><span>{{page}}</span></p></section>',
         ];
     }
 }

@@ -9,6 +9,7 @@ Paket `martin3r/platform-slides`, Namespace `Platform\Slides`, Modul-Key `slides
 - Sprechernotizen: `<aside>` als letztes Kind der Section oder Feld `notes`.
 - Gestaltung über das Deck-Theme (`theme_css`, Standard „BHG“, Klassen siehe `slides.guide.GET`) statt Inline-Styles.
 - Regeln für Agenten (Ablauf, erlaubte Elemente, Design): `src/Support/Guide.php` bzw. MCP `slides.guide.GET`.
+- Seitenzahlen: Platzhalter `{{page}}` und `{{pages}}` im Folien-HTML; `SlideDocument::numberPages()` ersetzt sie beim Rendern (Reihenfolge, ohne ausgeblendete Folien; ausgeblendete Folie zeigt „–“).
 
 ## Sicherheit
 
