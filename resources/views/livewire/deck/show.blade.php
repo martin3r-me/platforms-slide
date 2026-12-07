@@ -9,6 +9,7 @@
     $checkSummary = $check === null ? null : [
         'errors' => collect($check)->sum(fn ($c) => collect($c['issues'])->where('level', 'error')->count()),
         'warnings' => collect($check)->sum(fn ($c) => collect($c['issues'])->where('level', 'warning')->count()),
+        'placeholders' => collect($check)->sum(fn ($c) => collect($c['issues'])->where('code', 'placeholder')->count()),
     ];
 @endphp
 <x-ui-page>
@@ -180,6 +181,7 @@
                         @else
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @if($checkSummary['errors'])<x-nx-badge variant="danger" dot>{{ $checkSummary['errors'] }} Fehler</x-nx-badge>@endif
+                                @if($checkSummary['placeholders'])<x-nx-badge variant="neutral" dot>{{ $checkSummary['placeholders'] }} Folien mit offenen Platzhaltern</x-nx-badge>@endif
                                 @if($checkSummary['warnings'])<x-nx-badge variant="warning" dot>{{ $checkSummary['warnings'] }} Hinweise</x-nx-badge>@endif
                                 @if(! $checkSummary['errors'] && ! $checkSummary['warnings'])<x-nx-badge :variant="$checkMeasured ? 'success' : 'neutral'" dot>{{ $checkMeasured ? 'Alles im Rahmen' : 'Inhalt ok' }}</x-nx-badge>@endif
                             </div>
