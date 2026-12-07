@@ -100,6 +100,7 @@ class SlidesServiceProvider extends ServiceProvider
                 \Platform\Slides\Tools\CreateVersionTool::class,
                 \Platform\Slides\Tools\RestoreVersionTool::class,
                 \Platform\Slides\Tools\PreviewTool::class,
+                \Platform\Slides\Tools\PlaceholdersTool::class,
                 \Platform\Slides\Tools\ListAssetsTool::class,
                 \Platform\Slides\Tools\CreateAssetTool::class,
                 \Platform\Slides\Tools\DeleteAssetTool::class,
