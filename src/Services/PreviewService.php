@@ -51,8 +51,8 @@ class PreviewService
         if ($bullets > 6) {
             $issues[] = ['level' => 'warning', 'code' => 'many_bullets', 'message' => "{$bullets} Aufzählungspunkte. Mehr als 6 lassen sich nicht erfassen – gruppieren, als Tabelle/Kacheln zeigen oder teilen.", 'element' => null];
         }
-        if (preg_match_all('/\[[^\]\[]{2,60}\]/u', $text, $m)) {
-            $issues[] = ['level' => 'info', 'code' => 'placeholder', 'message' => 'Offene Platzhalter: ' . implode(', ', array_slice(array_unique($m[0]), 0, 5)) . '.', 'element' => null];
+        if ($found = $this->findPlaceholders($text)) {
+            $issues[] = ['level' => 'info', 'code' => 'placeholder', 'message' => 'Offene Platzhalter: ' . implode(', ', array_slice($found, 0, 5)) . '.', 'element' => null];
         }
         foreach ($xp->query('.//*[@style]', $section) as $el) {
             if (preg_match('/font-size\s*:\s*(\d+(?:\.\d+)?)px/i', $el->getAttribute('style'), $fm) && (float) $fm[1] < 22) {
@@ -71,6 +71,46 @@ class PreviewService
         }
 
         return $issues;
+    }
+
+    /** Offene Platzhalter der Form [Text] im Folientext (ohne Sprechernotizen), eindeutig und in Textreihenfolge. @return string[] */
+    public function findPlaceholders(string $text): array
+    {
+        return preg_match_all('/\[[^\]\[]{2,60}\]/u', $text, $m) ? array_values(array_unique($m[0])) : [];
+    }
+
+    /**
+     * Offene Platzhalter über das ganze Deck, in Folienreihenfolge.
+     *
+     * @return array<int,array{slide_key:string,position:int,is_hidden:bool,placeholders:string[]}> nur Folien mit Treffern
+     */
+    public function placeholders(SlidesDeck $deck, bool $includeHidden = true): array
+    {
+        $out = [];
+        foreach ($deck->slides()->get() as $i => $slide) {
+            if ($slide->is_hidden && ! $includeHidden) {
+                continue;
+            }
+            $doc = new \DOMDocument();
+            $prev = libxml_use_internal_errors(true);
+            $doc->loadHTML('<?xml encoding="utf-8"?><body>' . (string) $slide->html . '</body>', LIBXML_NONET | LIBXML_NOERROR);
+            libxml_clear_errors();
+            libxml_use_internal_errors($prev);
+            $xp = new \DOMXPath($doc);
+            $section = $xp->query('//section')->item(0);
+            if (! $section) {
+                continue;
+            }
+            foreach ($xp->query('.//aside', $section) as $aside) {
+                $aside->parentNode->removeChild($aside);
+            }
+            $found = $this->findPlaceholders(trim(preg_replace('/\s+/u', ' ', $section->textContent)));
+            if ($found) {
+                $out[] = ['slide_key' => $slide->slide_key, 'position' => $i + 1, 'is_hidden' => (bool) $slide->is_hidden, 'placeholders' => $found];
+            }
+        }
+
+        return $out;
     }
 
     /**
